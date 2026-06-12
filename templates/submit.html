@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}FixCampus — Оставить заявку{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+    <h2>Оставить заявку</h2>
+    <p>Заполните все поля формы.</p>
+
+    <form method="POST">
+        <div class="form-group">
+            <label>ФИО студента</label>
+            <input type="text" name="full_name" required placeholder="Иванов Иван Иванович">
+        </div>
+
+        <div class="form-group">
+            <label>Группа</label>
+            <input type="text" name="group_name" required placeholder="ИС-21">
+        </div>
+
+        <div class="form-group">
+            <label>Номер телефона</label>
+            <input
+                type="tel"
+                id="phone"
+                name="contact"
+                required
+                inputmode="tel"
+                maxlength="16"
+                placeholder="+7 999 123-45-67"
+                pattern="\+7 [0-9]{3} [0-9]{3}-[0-9]{2}-[0-9]{2}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label>Корпус</label>
+            <input type="text" name="building" required placeholder="Корпус А">
+        </div>
+
+        <div class="form-group">
+            <label>Кабинет или место проблемы</label>
+            <input type="text" name="location" required placeholder="Кабинет 305">
+        </div>
+
+        <div class="form-group">
+            <label>Категория проблемы</label>
+            <select name="category" required>
+                <option>Электрика</option>
+                <option>Сантехника</option>
+                <option>Мебель</option>
+                <option>Компьютерная техника</option>
+                <option>Двери/окна</option>
+                <option>Другое</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Срочность</label>
+            <select name="urgency" required>
+                <option>Низкая</option>
+                <option>Средняя</option>
+                <option>Высокая</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Описание проблемы</label>
+            <textarea name="description" required placeholder="Опишите проблему подробнее..."></textarea>
+        </div>
+
+        <button type="submit" class="btn">Отправить заявку</button>
+    </form>
+</div>
+
+<script>
+    const phoneInput = document.getElementById('phone');
+
+    function formatPhone(value) {
+        let digits = value.replace(/\D/g, '');
+
+        if (digits.startsWith('7') || digits.startsWith('8')) {
+            digits = digits.substring(1);
+        }
+
+        digits = digits.substring(0, 10);
+
+        let result = '+7';
+        if (digits.length > 0) result += ' ' + digits.substring(0, 3);
+        if (digits.length >= 4) result += ' ' + digits.substring(3, 6);
+        if (digits.length >= 7) result += '-' + digits.substring(6, 8);
+        if (digits.length >= 9) result += '-' + digits.substring(8, 10);
+
+        return result;
+    }
+
+    phoneInput.addEventListener('focus', function () {
+        if (phoneInput.value.trim() === '') {
+            phoneInput.value = '+7 ';
+        }
+    });
+
+    phoneInput.addEventListener('input', function () {
+        phoneInput.value = formatPhone(phoneInput.value);
+    });
+
+    phoneInput.addEventListener('blur', function () {
+        if (phoneInput.value === '+7' || phoneInput.value === '+7 ') {
+            phoneInput.value = '';
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FixCampus{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <a href="/" class="logo">FixCampus</a>
+            <nav>
+                <a href="/">Главная</a>
+                <a href="/submit">Оставить заявку</a>
+                <a href="/status">Проверить статус</a>
+                {% if session.get('admin') %}
+                    <a href="/admin">Админ</a>
+                    <a href="/admin/logout">Выход</a>
+                {% else %}
+                    <a href="/admin/login">Админ</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>FixCampus — учебный проект, 2026</p>
+    </footer>
+</body>
+</html>

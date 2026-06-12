@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}FixCampus — Админ-панель{% endblock %}
+
+{% block content %}
+<h2 style="color:#1e40af; margin-bottom:20px;">Админ-панель</h2>
+
+{% set total = zayavki|length %}
+{% set new_count = zayavki | selectattr('status', 'equalto', 'Новая') | list | length %}
+{% set work_count = zayavki | selectattr('status', 'equalto', 'В работе') | list | length %}
+{% set done_count = zayavki | selectattr('status', 'equalto', 'Выполнена') | list | length %}
+
+<div class="stats">
+    <div class="stat-card">
+        <div class="number">{{ total }}</div>
+        <div class="label">Всего заявок</div>
+    </div>
+    <div class="stat-card">
+        <div class="number">{{ new_count }}</div>
+        <div class="label">Новые</div>
+    </div>
+    <div class="stat-card yellow">
+        <div class="number">{{ work_count }}</div>
+        <div class="label">В работе</div>
+    </div>
+    <div class="stat-card green">
+        <div class="number">{{ done_count }}</div>
+        <div class="label">Выполненные</div>
+    </div>
+</div>
+
+{% macro status_badge(status) %}
+    {% if status == 'Новая' %}
+        <span class="badge badge-new">Новая</span>
+    {% elif status == 'Принята' %}
+        <span class="badge badge-accepted">Принята</span>
+    {% elif status == 'В работе' %}
+        <span class="badge badge-work">В работе</span>
+    {% elif status == 'Выполнена' %}
+        <span class="badge badge-done">Выполнена</span>
+    {% elif status == 'Отклонена' %}
+        <span class="badge badge-rejected">Отклонена</span>
+    {% else %}
+        {{ status }}
+    {% endif %}
+{% endmacro %}
+
+{% macro request_table(items) %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>ФИО</th>
+                    <th>Группа</th>
+                    <th>Место</th>
+                    <th>Категория</th>
+                    <th>Срочность</th>
+                    <th>Статус</th>
+                    <th>Дата</th>
+                    <th>Управление</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for z in items %}
+                <tr>
+                    <td>{{ z['id'] }}</td>
+                    <td>{{ z['full_name'] }}</td>
+                    <td>{{ z['group_name'] }}</td>
+                    <td>{{ z['building'] }}, {{ z['location'] }}</td>
+                    <td>{{ z['category'] }}</td>
+                    <td>{{ z['urgency'] }}</td>
+                    <td>{{ status_badge(z['status']) }}</td>
+                    <td>{{ z['created_at'] }}</td>
+                    <td>
+                        <form class="admin-form" method="POST" action="/admin/update/{{ z['id'] }}">
+                            <select name="status">
+                                <option {% if z['status'] == 'В работе' or z['status'] == 'Новая' or z['status'] == 'Принята' %}selected{% endif %}>В работе</option>
+                                <option {% if z['status'] == 'Выполнена' %}selected{% endif %}>Выполнена</option>
+                                <option {% if z['status'] == 'Отклонена' %}selected{% endif %}>Отклонена</option>
+                            </select>
+                            <textarea name="admin_comment" placeholder="Комментарий">{{ z['admin_comment'] or '' }}</textarea>
+                            <div class="admin-buttons">
+                                <button type="submit" class="btn btn-green btn-small">Сохранить</button>
+                            </div>
+                        </form>
+                        <form method="POST" action="/admin/delete/{{ z['id'] }}">
+                            <button type="submit" class="btn btn-red btn-small">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endmacro %}
+
+<div class="card admin-section active-section">
+    <div class="section-title-row">
+        <h2>Активные заявки</h2>
+        <span class="section-count">{{ active_zayavki|length }}</span>
+    </div>
+
+    {% if active_zayavki %}
+        {{ request_table(active_zayavki) }}
+    {% else %}
+        <p class="empty-text">Активных заявок пока нет.</p>
+    {% endif %}
+</div>
+
+<div class="card admin-section completed-section">
+    <div class="section-title-row">
+        <h2>Завершённые заявки</h2>
+        <span class="section-count">{{ completed_zayavki|length }}</span>
+    </div>
+
+    {% if completed_zayavki %}
+        {{ request_table(completed_zayavki) }}
+    {% else %}
+        <p class="empty-text">Завершённых заявок пока нет.</p>
+    {% endif %}
+</div>
+{% endblock %}

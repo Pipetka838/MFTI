@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}FixCampus — Проверить статус{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+    <h2>Проверить статус</h2>
+    <p>Введите номер заявки, который вы получили при отправке.</p>
+
+    <form method="POST">
+        <div class="form-group">
+            <label>Номер заявки</label>
+            <input type="number" name="request_id" required min="1" placeholder="1">
+        </div>
+        <button type="submit" class="btn">Найти заявку</button>
+    </form>
+</div>
+
+{% if zayavka %}
+<div class="card">
+    <h2>Заявка № {{ zayavka['id'] }}</h2>
+
+    <div class="info-row">
+        <div class="info-label">Статус</div>
+        <div class="info-value">
+            {% if zayavka['status'] == 'Новая' %}
+                <span class="badge badge-new">Новая</span>
+            {% elif zayavka['status'] == 'Принята' %}
+                <span class="badge badge-accepted">Принята</span>
+            {% elif zayavka['status'] == 'В работе' %}
+                <span class="badge badge-work">В работе</span>
+            {% elif zayavka['status'] == 'Выполнена' %}
+                <span class="badge badge-done">Выполнена</span>
+            {% elif zayavka['status'] == 'Отклонена' %}
+                <span class="badge badge-rejected">Отклонена</span>
+            {% else %}
+                {{ zayavka['status'] }}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-label">Категория</div>
+        <div class="info-value">{{ zayavka['category'] }}</div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-label">Место</div>
+        <div class="info-value">{{ zayavka['building'] }}, {{ zayavka['location'] }}</div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-label">Описание</div>
+        <div class="info-value">{{ zayavka['description'] }}</div>
+    </div>
+
+    {% if zayavka['admin_comment'] %}
+    <div class="info-row">
+        <div class="info-label">Комментарий администратора</div>
+        <div class="info-value">{{ zayavka['admin_comment'] }}</div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
