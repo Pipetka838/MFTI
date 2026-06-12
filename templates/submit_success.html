@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}FixCampus — Заявка отправлена{% endblock %}
+{% block title %}DormHub — Заявка отправлена{% endblock %}
 
 {% block content %}
 <div class="card form-card success-box">
-    <h2>Заявка успешно отправлена!</h2>
+    <h2>Заявка успешно отправлена</h2>
     <p>Ваш номер заявки:</p>
-    <div class="success-number">№ {{ number }}</div>
+    <div class="success-number">{{ format_request_number(number) }}</div>
     <p>Сохраните этот номер — по нему можно проверить статус заявки.</p>
     <a href="/status" class="btn btn-green">Проверить статус</a>
     <a href="/" class="btn btn-outline">На главную</a>

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}DormHub — Регистрация{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+    <h2>Регистрация студента</h2>
+    <p>Заполните все поля для создания аккаунта.</p>
+
+    <form method="POST">
+        <div class="form-group">
+            <label>ФИО</label>
+            <input type="text" name="full_name" required placeholder="Иванов Иван Иванович">
+        </div>
+
+        <div class="form-group">
+            <label>Группа</label>
+            <input type="text" name="group_name" required placeholder="ИС-21">
+        </div>
+
+        <div class="form-group">
+            <label>Комната</label>
+            <input type="text" name="room" required placeholder="312">
+        </div>
+
+        <div class="form-group">
+            <label>Телефон</label>
+            <input type="tel" id="phone" name="phone" required inputmode="tel" maxlength="16" placeholder="+7 999 123-45-67" pattern="\+7 [0-9]{3} [0-9]{3}-[0-9]{2}-[0-9]{2}">
+        </div>
+
+        <div class="form-group">
+            <label>Логин</label>
+            <input type="text" name="login" required placeholder="ivanov">
+        </div>
+
+        <div class="form-group">
+            <label>Пароль</label>
+            <input type="password" name="password" required>
+        </div>
+
+        <div class="form-group">
+            <label>Повтор пароля</label>
+            <input type="password" name="password2" required>
+        </div>
+
+        <button type="submit" class="btn">Зарегистрироваться</button>
+        <a href="/student-login" class="btn btn-outline">Уже есть аккаунт</a>
+    </form>
+</div>
+
+<script>
+    const phoneInput = document.getElementById('phone');
+
+    function formatPhone(value) {
+        let digits = value.replace(/\D/g, '');
+        if (digits.startsWith('7') || digits.startsWith('8')) {
+            digits = digits.substring(1);
+        }
+        digits = digits.substring(0, 10);
+        let result = '+7';
+        if (digits.length > 0) result += ' ' + digits.substring(0, 3);
+        if (digits.length >= 4) result += ' ' + digits.substring(3, 6);
+        if (digits.length >= 7) result += '-' + digits.substring(6, 8);
+        if (digits.length >= 9) result += '-' + digits.substring(8, 10);
+        return result;
+    }
+
+    phoneInput.addEventListener('focus', function () {
+        if (phoneInput.value.trim() === '') {
+            phoneInput.value = '+7 ';
+        }
+    });
+
+    phoneInput.addEventListener('input', function () {
+        phoneInput.value = formatPhone(phoneInput.value);
+    });
+
+    phoneInput.addEventListener('blur', function () {
+        if (phoneInput.value === '+7' || phoneInput.value === '+7 ') {
+            phoneInput.value = '';
+        }
+    });
+</script>
+{% endblock %}

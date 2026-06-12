@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}DormHub — Добавить публикацию{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+    <h2>Добавить публикацию</h2>
+    <p>Автор и комната будут взяты из вашего профиля.</p>
+
+    <form method="POST">
+        <div class="form-group">
+            <label>Заголовок</label>
+            <input type="text" name="title" required placeholder="Идём в кино, кто хочет присоединиться">
+        </div>
+
+        <div class="form-group">
+            <label>Категория</label>
+            <select name="category" required>
+                <option>Мероприятие</option>
+                <option>Помощь</option>
+                <option>Продажа или обмен</option>
+                <option>Потеряно или найдено</option>
+                <option>Совместная покупка</option>
+                <option>Другое</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Описание</label>
+            <textarea name="description" required placeholder="Расскажите подробнее..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Дата события (необязательно)</label>
+            <input type="text" name="event_date" placeholder="15.06.2026">
+        </div>
+
+        <div class="form-group">
+            <label>Ссылка на чат (необязательно)</label>
+            <input type="url" name="chat_link" placeholder="https://t.me/your_chat">
+            <p class="form-hint">Допустимы ссылки на Telegram, VK, WhatsApp, Discord</p>
+        </div>
+
+        <button type="submit" class="btn">Опубликовать</button>
+        <a href="/posts" class="btn btn-outline">Отмена</a>
+    </form>
+</div>
+{% endblock %}

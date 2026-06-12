@@ -3,22 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}FixCampus{% endblock %}</title>
+    <title>{% block title %}DormHub{% endblock %}</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
     <header>
         <div class="header-inner">
-            <a href="/" class="logo">FixCampus</a>
+            <a href="/" class="logo">DormHub</a>
             <nav>
                 <a href="/">Главная</a>
-                <a href="/submit">Оставить заявку</a>
-                <a href="/status">Проверить статус</a>
-                {% if session.get('admin') %}
-                    <a href="/admin">Админ</a>
-                    <a href="/admin/logout">Выход</a>
+                <a href="/repair">Сообщить о проблеме</a>
+                <a href="/posts">Публикации</a>
+                <a href="/news">Новости</a>
+                <a href="/info">Информация</a>
+                {% if current_student %}
+                    <span class="nav-user">{{ current_student['full_name'] }}</span>
+                    <a href="/student-logout">Выйти</a>
                 {% else %}
-                    <a href="/admin/login">Админ</a>
+                    <a href="/register">Регистрация</a>
+                    <a href="/student-login">Вход студента</a>
+                    <a href="/login">Админ</a>
                 {% endif %}
             </nav>
         </div>
@@ -35,7 +39,7 @@
     </main>
 
     <footer>
-        <p>FixCampus — учебный проект, 2026</p>
+        <p>DormHub — портал общежития, 2026</p>
     </footer>
 </body>
 </html>

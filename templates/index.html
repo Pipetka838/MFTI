@@ -1,36 +1,48 @@
 {% extends "base.html" %}
 
-{% block title %}FixCampus — Главная{% endblock %}
+{% block title %}DormHub — Главная{% endblock %}
 
 {% block content %}
 <div class="card hero">
-    <h2>Система заявок на ремонт</h2>
+    <h1>DormHub</h1>
     <p>
-        Сервис для студентов учебного заведения. Сообщите о проблеме в кабинете —
-        сломанная мебель, неисправная розетка, протечка или другая неполадка.
+        Портал общежития для студентов. Сообщайте о проблемах, читайте новости,
+        находите соседей для совместных дел и получайте полезную информацию о жизни в общежитии.
     </p>
-    <p>
-        После отправки вы получите номер заявки и сможете отслеживать её статус онлайн.
-    </p>
-    <div class="hero-buttons">
-        <a href="/submit" class="btn btn-light">Оставить заявку</a>
-        <a href="/status" class="btn btn-status">Проверить статус</a>
-    </div>
 </div>
 
-<div class="features features-two">
-    <div class="card feature-card">
-        <h3></h3>
-        <p>
-            Студент заполняет простую форму, указывает место проблемы,
-            категорию и описание неисправности. Заявка сразу попадает в систему.
-        </p>
-    </div>
-    <div class="card feature-card">
-        <p>
-            После отправки студент получает номер заявки и может проверить,
-            на каком этапе находится рассмотрение или выполнение ремонта.
-        </p>
+<div class="portal-grid">
+    <a href="/repair" class="card portal-card">
+        <h3>Сообщить о проблеме</h3>
+        <p>Оставьте заявку о неисправности в комнате или на этаже. Отслеживайте статус ремонта онлайн.</p>
+        <span class="portal-link">Перейти</span>
+    </a>
+    <a href="/posts" class="card portal-card">
+        <h3>Публикации студентов</h3>
+        <p>Объявления о мероприятиях, совместных покупках, помощи и других вопросах жизни в общежитии.</p>
+        <span class="portal-link">Перейти</span>
+    </a>
+    <a href="/news" class="card portal-card">
+        <h3>Новости общежития</h3>
+        <p>Официальные сообщения от администрации: важные объявления, изменения правил и графика работы.</p>
+        <span class="portal-link">Перейти</span>
+    </a>
+    <a href="/info" class="card portal-card">
+        <h3>Полезная информация</h3>
+        <p>Правила проживания, контакты коменданта, экстренные номера и инструкции для студентов.</p>
+        <span class="portal-link">Перейти</span>
+    </a>
+</div>
+
+<div class="card quick-links">
+    <h2>Быстрые действия</h2>
+    <div class="quick-links-row">
+        <a href="/status" class="btn btn-outline">Проверить статус заявки</a>
+        {% if current_student %}
+            <a href="/posts/add" class="btn">Добавить публикацию</a>
+        {% else %}
+            <a href="/student-login" class="btn">Войти в аккаунт</a>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

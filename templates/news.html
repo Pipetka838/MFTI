@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}DormHub — Новости{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Новости общежития</h2>
+</div>
+
+{% if news_list %}
+<div class="news-list">
+    {% for item in news_list %}
+    <div class="card news-card {% if item['is_important'] %}news-important{% endif %}">
+        <div class="news-header">
+            <h3>{{ item['title'] }}</h3>
+            {% if item['is_important'] %}
+                <span class="badge badge-important">Важная</span>
+            {% endif %}
+        </div>
+        <p class="news-text">{{ item['text'] }}</p>
+        <p class="news-date">{{ item['created_at'] }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <p class="empty-text">Новостей пока нет.</p>
+</div>
+{% endif %}
+{% endblock %}

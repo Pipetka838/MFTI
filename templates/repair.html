@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}DormHub — Сообщить о проблеме{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+    <h2>Сообщить о проблеме</h2>
+    {% if not current_student %}
+        <p class="auth-notice">Для отправки заявки необходимо <a href="/student-login">войти в аккаунт</a> или <a href="/register">зарегистрироваться</a>.</p>
+    {% else %}
+        <p>Заполните все поля формы. Данные из вашего профиля подставлены автоматически.</p>
+    {% endif %}
+
+    <form method="POST">
+        <div class="form-group">
+            <label>ФИО студента</label>
+            <input type="text" name="full_name" required placeholder="Иванов Иван Иванович" value="{{ student['full_name'] if student else '' }}" {% if student %}readonly{% endif %}>
+        </div>
+
+        <div class="form-group">
+            <label>Группа</label>
+            <input type="text" name="group_name" required placeholder="ИС-21" value="{{ student['group_name'] if student else '' }}" {% if student %}readonly{% endif %}>
+        </div>
+
+        <div class="form-group">
+            <label>Комната</label>
+            <input type="text" name="room" required placeholder="312" value="{{ student['room'] if student else '' }}" {% if student %}readonly{% endif %}>
+        </div>
+
+        <div class="form-group">
+            <label>Телефон</label>
+            <input type="tel" id="phone" name="phone" required inputmode="tel" maxlength="16" placeholder="+7 999 123-45-67" pattern="\+7 [0-9]{3} [0-9]{3}-[0-9]{2}-[0-9]{2}" value="{{ student['phone'] if student else '' }}" {% if student %}readonly{% endif %}>
+        </div>
+
+        <div class="form-group">
+            <label>Корпус</label>
+            <input type="text" name="building" required placeholder="Корпус 1" {% if not current_student %}disabled{% endif %}>
+        </div>
+
+        <div class="form-group">
+            <label>Место проблемы</label>
+            <input type="text" name="location" required placeholder="Комната 312, у окна" {% if not current_student %}disabled{% endif %}>
+        </div>
+
+        <div class="form-group">
+            <label>Категория проблемы</label>
+            <select name="category" required {% if not current_student %}disabled{% endif %}>
+                <option>Электрика</option>
+                <option>Сантехника</option>
+                <option>Мебель</option>
+                <option>Интернет</option>
+                <option>Бытовая техника</option>
+                <option>Двери и окна</option>
+                <option>Другое</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Срочность</label>
+            <select name="urgency" required {% if not current_student %}disabled{% endif %}>
+                <option>Низкая</option>
+                <option>Средняя</option>
+                <option>Высокая</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Описание проблемы</label>
+            <textarea name="description" required placeholder="Опишите проблему подробнее..." {% if not current_student %}disabled{% endif %}></textarea>
+        </div>
+
+        {% if current_student %}
+            <button type="submit" class="btn">Отправить заявку</button>
+        {% endif %}
+        <a href="/status" class="btn btn-outline">Проверить статус</a>
+    </form>
+</div>
+
+{% if not student %}
+<script>
+    const phoneInput = document.getElementById('phone');
+
+    function formatPhone(value) {
+        let digits = value.replace(/\D/g, '');
+        if (digits.startsWith('7') || digits.startsWith('8')) {
+            digits = digits.substring(1);
+        }
+        digits = digits.substring(0, 10);
+        let result = '+7';
+        if (digits.length > 0) result += ' ' + digits.substring(0, 3);
+        if (digits.length >= 4) result += ' ' + digits.substring(3, 6);
+        if (digits.length >= 7) result += '-' + digits.substring(6, 8);
+        if (digits.length >= 9) result += '-' + digits.substring(8, 10);
+        return result;
+    }
+
+    phoneInput.addEventListener('focus', function () {
+        if (phoneInput.value.trim() === '') {
+            phoneInput.value = '+7 ';
+        }
+    });
+
+    phoneInput.addEventListener('input', function () {
+        phoneInput.value = formatPhone(phoneInput.value);
+    });
+
+    phoneInput.addEventListener('blur', function () {
+        if (phoneInput.value === '+7' || phoneInput.value === '+7 ') {
+            phoneInput.value = '';
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

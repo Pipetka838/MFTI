@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 
-{% block title %}FixCampus — Проверить статус{% endblock %}
+{% block title %}DormHub — Проверить статус{% endblock %}
 
 {% block content %}
 <div class="card form-card">
-    <h2>Проверить статус</h2>
-    <p>Введите номер заявки, который вы получили при отправке.</p>
+    <h2>Проверить статус заявки</h2>
+    <p>Введите номер заявки в формате DH-0001 или обычный номер.</p>
 
     <form method="POST">
         <div class="form-group">
             <label>Номер заявки</label>
-            <input type="number" name="request_id" required min="1" placeholder="1">
+            <input type="text" name="request_id" required placeholder="DH-0001">
         </div>
         <button type="submit" class="btn">Найти заявку</button>
     </form>
@@ -18,15 +18,13 @@
 
 {% if zayavka %}
 <div class="card">
-    <h2>Заявка № {{ zayavka['id'] }}</h2>
+    <h2>Заявка {{ format_request_number(zayavka['id']) }}</h2>
 
     <div class="info-row">
         <div class="info-label">Статус</div>
         <div class="info-value">
             {% if zayavka['status'] == 'Новая' %}
                 <span class="badge badge-new">Новая</span>
-            {% elif zayavka['status'] == 'Принята' %}
-                <span class="badge badge-accepted">Принята</span>
             {% elif zayavka['status'] == 'В работе' %}
                 <span class="badge badge-work">В работе</span>
             {% elif zayavka['status'] == 'Выполнена' %}
@@ -45,7 +43,20 @@
     </div>
 
     <div class="info-row">
-        <div class="info-label">Место</div>
+        <div class="info-label">Срочность</div>
+        <div class="info-value">
+            {% if zayavka['urgency'] == 'Средняя' %}
+                <span class="badge badge-work">{{ zayavka['urgency'] }}</span>
+            {% elif zayavka['urgency'] == 'Высокая' %}
+                <span class="badge badge-rejected">{{ zayavka['urgency'] }}</span>
+            {% else %}
+                {{ zayavka['urgency'] }}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-label">Место проблемы</div>
         <div class="info-value">{{ zayavka['building'] }}, {{ zayavka['location'] }}</div>
     </div>
 
@@ -60,6 +71,11 @@
         <div class="info-value">{{ zayavka['admin_comment'] }}</div>
     </div>
     {% endif %}
+
+    <div class="info-row">
+        <div class="info-label">Дата создания</div>
+        <div class="info-value">{{ zayavka['created_at'] }}</div>
+    </div>
 </div>
 {% endif %}
 {% endblock %}

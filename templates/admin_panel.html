@@ -1,9 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}FixCampus — Админ-панель{% endblock %}
+{% block title %}DormHub — Админ-панель{% endblock %}
 
 {% block content %}
-<h2 style="color:#1e40af; margin-bottom:20px;">Админ-панель</h2>
+<div class="page-header">
+    <h2>Админ-панель</h2>
+    <a href="/logout" class="btn btn-outline">Выйти</a>
+</div>
 
 {% set total = zayavki|length %}
 {% set new_count = zayavki | selectattr('status', 'equalto', 'Новая') | list | length %}
@@ -32,8 +35,6 @@
 {% macro status_badge(status) %}
     {% if status == 'Новая' %}
         <span class="badge badge-new">Новая</span>
-    {% elif status == 'Принята' %}
-        <span class="badge badge-accepted">Принята</span>
     {% elif status == 'В работе' %}
         <span class="badge badge-work">В работе</span>
     {% elif status == 'Выполнена' %}
@@ -50,32 +51,38 @@
         <table>
             <thead>
                 <tr>
-                    <th>№</th>
+                    <th>Номер</th>
                     <th>ФИО</th>
                     <th>Группа</th>
+                    <th>Комната</th>
+                    <th>Телефон</th>
                     <th>Место</th>
                     <th>Категория</th>
                     <th>Срочность</th>
                     <th>Статус</th>
                     <th>Дата</th>
+                    <th>Комментарий</th>
                     <th>Управление</th>
                 </tr>
             </thead>
             <tbody>
                 {% for z in items %}
                 <tr>
-                    <td>{{ z['id'] }}</td>
+                    <td>{{ format_request_number(z['id']) }}</td>
                     <td>{{ z['full_name'] }}</td>
                     <td>{{ z['group_name'] }}</td>
+                    <td>{{ z['room'] or '—' }}</td>
+                    <td>{{ z['contact'] }}</td>
                     <td>{{ z['building'] }}, {{ z['location'] }}</td>
                     <td>{{ z['category'] }}</td>
                     <td>{{ z['urgency'] }}</td>
                     <td>{{ status_badge(z['status']) }}</td>
                     <td>{{ z['created_at'] }}</td>
+                    <td>{{ z['admin_comment'] or '—' }}</td>
                     <td>
                         <form class="admin-form" method="POST" action="/admin/update/{{ z['id'] }}">
                             <select name="status">
-                                <option {% if z['status'] == 'В работе' or z['status'] == 'Новая' or z['status'] == 'Принята' %}selected{% endif %}>В работе</option>
+                                <option {% if z['status'] == 'В работе' or z['status'] == 'Новая' %}selected{% endif %}>В работе</option>
                                 <option {% if z['status'] == 'Выполнена' %}selected{% endif %}>Выполнена</option>
                                 <option {% if z['status'] == 'Отклонена' %}selected{% endif %}>Отклонена</option>
                             </select>
@@ -97,10 +104,9 @@
 
 <div class="card admin-section active-section">
     <div class="section-title-row">
-        <h2>Активные заявки</h2>
+        <h2>Заявки на ремонт — активные</h2>
         <span class="section-count">{{ active_zayavki|length }}</span>
     </div>
-
     {% if active_zayavki %}
         {{ request_table(active_zayavki) }}
     {% else %}
@@ -110,14 +116,126 @@
 
 <div class="card admin-section completed-section">
     <div class="section-title-row">
-        <h2>Завершённые заявки</h2>
+        <h2>Заявки на ремонт — завершённые</h2>
         <span class="section-count">{{ completed_zayavki|length }}</span>
     </div>
-
     {% if completed_zayavki %}
         {{ request_table(completed_zayavki) }}
     {% else %}
         <p class="empty-text">Завершённых заявок пока нет.</p>
+    {% endif %}
+</div>
+
+<div class="card admin-section">
+    <div class="section-title-row">
+        <h2>Публикации студентов</h2>
+        <span class="section-count">{{ posts|length }}</span>
+    </div>
+    {% if posts %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Заголовок</th>
+                    <th>Автор</th>
+                    <th>Комната</th>
+                    <th>Категория</th>
+                    <th>Дата</th>
+                    <th>Чат</th>
+                    <th>Управление</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for post in posts %}
+                <tr>
+                    <td>{{ post['title'] }}</td>
+                    <td>{{ post['author_name'] }}</td>
+                    <td>{{ post['room'] }}</td>
+                    <td>{{ post['category'] }}</td>
+                    <td>{{ post['created_at'] }}</td>
+                    <td>
+                        {% if post['chat_link'] %}
+                            <a href="{{ post['chat_link'] }}" target="_blank" rel="noopener noreferrer">Ссылка</a>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="/admin/posts/delete/{{ post['id'] }}">
+                            <button type="submit" class="btn btn-red btn-small">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty-text">Публикаций пока нет.</p>
+    {% endif %}
+</div>
+
+<div class="card admin-section">
+    <div class="section-title-row">
+        <h2>Новости общежития</h2>
+        <span class="section-count">{{ news_list|length }}</span>
+    </div>
+
+    <form method="POST" action="/admin/news/add" class="admin-news-form">
+        <div class="form-group">
+            <label>Заголовок</label>
+            <input type="text" name="title" required>
+        </div>
+        <div class="form-group">
+            <label>Текст</label>
+            <textarea name="text" required></textarea>
+        </div>
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="is_important" value="1">
+                Важная новость
+            </label>
+        </div>
+        <button type="submit" class="btn">Добавить новость</button>
+    </form>
+
+    {% if news_list %}
+    <div class="table-wrap admin-news-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Заголовок</th>
+                    <th>Текст</th>
+                    <th>Важность</th>
+                    <th>Дата</th>
+                    <th>Управление</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in news_list %}
+                <tr>
+                    <td>{{ item['title'] }}</td>
+                    <td>{{ item['text'][:80] }}{% if item['text']|length > 80 %}...{% endif %}</td>
+                    <td>
+                        {% if item['is_important'] %}
+                            <span class="badge badge-important">Важная</span>
+                        {% else %}
+                            Обычная
+                        {% endif %}
+                    </td>
+                    <td>{{ item['created_at'] }}</td>
+                    <td>
+                        <form method="POST" action="/admin/news/delete/{{ item['id'] }}">
+                            <button type="submit" class="btn btn-red btn-small">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty-text">Новостей пока нет.</p>
     {% endif %}
 </div>
 {% endblock %}

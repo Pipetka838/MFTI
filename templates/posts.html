@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}DormHub — Публикации{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Публикации студентов</h2>
+    {% if current_student %}
+        <a href="/posts/add" class="btn">Добавить публикацию</a>
+    {% else %}
+        <a href="/student-login" class="btn btn-outline">Войти для публикации</a>
+    {% endif %}
+</div>
+
+{% if posts %}
+<div class="posts-grid">
+    {% for post in posts %}
+    <div class="card post-card">
+        <div class="post-header">
+            <h3>{{ post['title'] }}</h3>
+            <span class="badge badge-category">{{ post['category'] }}</span>
+        </div>
+        <p class="post-description">{{ post['description'] }}</p>
+        <div class="post-meta">
+            <span>{{ post['author_name'] }}</span>
+            <span>Комната {{ post['room'] }}</span>
+            {% if post['event_date'] %}
+                <span>Событие: {{ post['event_date'] }}</span>
+            {% endif %}
+            <span>{{ post['created_at'] }}</span>
+        </div>
+        <div class="post-actions">
+            {% if post['chat_link'] %}
+                <a href="{{ post['chat_link'] }}" class="btn btn-small" target="_blank" rel="noopener noreferrer">Перейти в чат</a>
+            {% endif %}
+            {% if current_student and current_student['id'] == post['student_id'] %}
+                <form method="POST" action="/posts/delete/{{ post['id'] }}" class="inline-form">
+                    <button type="submit" class="btn btn-red btn-small">Удалить</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <p class="empty-text">Публикаций пока нет. Будьте первым, кто добавит объявление.</p>
+</div>
+{% endif %}
+{% endblock %}
